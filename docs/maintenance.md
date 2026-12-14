@@ -2,6 +2,19 @@
 
 [Overview](../README.md) · [Installation](installation.md)
 
+## No speaker sound after a BIOS update
+
+On the reference UX3405CA, the first boot after updating from 314 to 316 via USB showed an unmuted speaker output, but neither amp was bound. The local signing certificates were no longer enrolled, while the custom module was still selected. Check the current boot rather than relying on the volume slider:
+
+```bash
+mokutil --sb-state
+mokutil --list-enrolled | grep -Ei 'Zenbook|UX3405CA'
+lsmod | grep snd_hda_scodec_cs35l41
+sudo journalctl -k -b -o cat | grep -i 'CS35L41 Bound'
+```
+
+If you installed this override and see the same symptoms, [roll back](#rollback) and reboot after success. Keep Secure Boot enabled. On the test unit, both speakers worked on the stock driver even though the right amp still logged `VSPK: 0`. If you never installed the override, the rollback helper does not apply to you.
+
 ## After a kernel update
 
 ```bash

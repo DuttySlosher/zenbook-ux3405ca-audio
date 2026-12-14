@@ -2,7 +2,33 @@
 
 **Fedora 45 · x86_64 · Cirrus Logic CS35L41 · Experimental**
 
-Does the **right speaker start loud and then fade**, even when the same clip plays at the same volume? This project tests a narrow Linux driver change on one variant of the ASUS Zenbook 14 OLED. It includes a read-only diagnostic, the source patch, and a Fedora `kernel-install` hook for compatible updates.
+## What worked for me: BIOS 316 via USB and the stock Fedora driver
+
+I updated my **ASUS Zenbook 14 OLED UX3405CA** from BIOS 314 to **316** using **ASUS EZ Flash** from a USB drive. After removing the experimental driver and rebooting, both speakers sound right again. I no longer hear the right side fading. I kept Secure Boot enabled and stayed on Fedora 45 KDE, kernel `7.3.8-300.fc45.x86_64`.
+
+> [!IMPORTANT]
+> **Try the stock driver before installing this patch.** My right amp still reports `VSPK: 0` with working audio. If yours sounds fine, stop there. This is one laptop’s result, not confirmation that ASUS fixed the issue for everyone.
+
+### How to try the USB update
+
+1. Check your exact model and BIOS version: `cat /sys/class/dmi/id/{board_name,bios_version}`.
+2. On the [ASUS UX3405CA BIOS page](https://www.asus.com/uk/supportonly/ux3405ca/helpdesk_bios/), I used **BIOS for ASUS EZ Flash Utility**, version **316**, not the Windows installer. Do not use this file on a different model or downgrade a newer BIOS to reproduce this test.
+3. Follow [ASUS’s EZ Flash instructions](https://www.asus.com/support/faq/1008859/). Back up important data and have any disk recovery keys available. Extract the BIOS file to a FAT32 USB drive, connect AC power and select the file in the firmware’s EZ Flash utility. Do not interrupt the update.
+4. Boot Fedora and test both speakers at moderate volume. **If you never installed this project, you do not need the rollback command.**
+
+### Already using this patch?
+
+My first boot after the update had **no sound at all**. The custom signing certificates were no longer enrolled, but Fedora was still selecting the custom module. I used the [installed rollback helper](docs/maintenance.md#rollback) and rebooted after it finished successfully:
+
+```bash
+sudo /usr/local/lib/zenbook-ux3405ca/zenbook rollback
+```
+
+That removed the override and its update hook. Both amps then loaded with Fedora’s signed driver. I did not need to disable Secure Boot or re-enroll the custom keys.
+
+## Earlier experimental workaround
+
+The rest of this project documents the driver experiment on **BIOS 314**. It includes a read-only diagnostic, the source patch, and a Fedora `kernel-install` hook for compatible updates.
 
 ![On the reference laptop the left amplifier kept VSPK 1 and the right changed from 0 to 1.](docs/signal-path.svg)
 
@@ -29,9 +55,9 @@ From a clone or extracted release, run as your usual user:
 | Build tested | Fedora 45 KDE, RPM installation, `7.3.8-300.fc45.x86_64` |
 | Boot | UEFI, shim/MOK, Secure Boot enabled |
 
-## What changed on the test laptop?
+## What changed with the patch on BIOS 314?
 
-At normal listening levels the owner stopped noticing the right-channel drop. **One repeat at 99% volume still sounded quieter.** This is a single listening report, not a controlled acoustic measurement. Testing at maximum volume is unnecessary.
+At normal listening levels I stopped noticing the right-channel drop. **One repeat at 99% volume still sounded quieter.** This is a single listening report, not a controlled acoustic measurement. Testing at maximum volume is unnecessary.
 
 The [patch](ux3405ca.patch) keeps ACPI parsing and changes only an unused GPIO1 on the matching right amplifier to the speaker voltage switch function. It does **not** raise amplifier gain, replace firmware, disable protection, install an EQ or add Dolby Atmos. See [evidence and limitations](docs/technical-notes.md).
 
@@ -42,7 +68,7 @@ The [patch](ux3405ca.patch) keeps ACPI parsing and changes only an unused GPIO1 
 - **Need to revert?** [Rollback and recovery](docs/maintenance.md#rollback) restores the stock module selection without live-reloading audio drivers.
 - **Testing or contributing?** See [CONTRIBUTING.md](CONTRIBUTING.md), the [security policy](SECURITY.md) and [release notes](CHANGELOG.md).
 
-**Validation:** The one-off module ran with Secure Boot on the reference laptop. The original update hook was installed. This release candidate has local source checks and a matching build, but a full kernel update and live rollback have not been verified. The preferred long-term fix is a reviewed upstream change.
+**Validation:** The original installed helper restored stock audio after the BIOS update. The loaded module’s build ID matched Fedora’s signed module. The release candidate has local source checks and a matching build, but its full kernel-update cycle has not been verified. [See the before-and-after evidence](docs/technical-notes.md#reference-case).
 
 ## Attribution and license
 

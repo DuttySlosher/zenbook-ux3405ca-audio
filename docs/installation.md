@@ -4,6 +4,9 @@
 
 ## 1. Decide whether to test
 
+> [!TIP]
+> The reference laptop now sounds normal on **BIOS 316 with the stock Fedora driver** after an [ASUS EZ Flash update via USB](../README.md#how-to-try-the-usb-update). Check that route first. If playback is normal, skip the entire installation, even if `./zenbook check` passes.
+
 This is for a **reproducible right-side fade** on the exact hardware in the [compatibility table](../README.md#start-with-a-read-only-check). It is not for no audio, broken headphones, other models or general differences in sound quality. Check first for an official kernel or BIOS fix. Use a supported stock kernel if it resolves the issue.
 
 Before starting:
