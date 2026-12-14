@@ -1,4 +1,4 @@
-# Zenbook UX3405CA audio workaround
+# Zenbook UX3405CA audio workaround (SOLVED)
 
 **Fedora 45 · x86_64 · Cirrus Logic CS35L41 · Experimental**
 
