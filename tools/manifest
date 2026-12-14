@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Only runtime sources belong in the installation tree, never maintainer files.
+set -euo pipefail
+export LC_ALL=C
+cd "$(dirname "$0")/.."
+{
+    printf '%s\n' 46-zenbook-audio.install setup zenbook build ux3405ca.patch lib/eligibility.sh VERSION
+    find src -type f -print
+} | sort | xargs sha256sum

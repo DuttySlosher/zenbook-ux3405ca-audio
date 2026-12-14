@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.patch -text
+/ux3405ca.patch whitespace=-blank-at-eol,-space-before-tab
+/src/** linguist-vendored
+/src/** -text

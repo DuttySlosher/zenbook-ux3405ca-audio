@@ -1,0 +1,44 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Builds in a caller-created empty directory. No signing, no install, no network.
+set -euo pipefail
+export LC_ALL=C
+here=$(cd -- "$(dirname -- "$0")" && pwd -P)
+# shellcheck source=lib/eligibility.sh
+source "$here/lib/eligibility.sh"
+
+k=${1:?kernel release}
+work=${2:?empty absolute directory}
+headers=${3:-/usr/src/kernels/$k}
+fail() {
+    echo "UX3405CA: $*" >&2; exit 1
+}
+supported_release "$k" || fail 'Unsupported kernel family; keeping Fedora driver.'
+[[ $work == /* && -d $work && -z $(ls -A "$work") ]] || fail 'Build directory must be empty.'
+[[ -f $headers/Module.symvers && -x $headers/scripts/sign-file ]] || fail "Missing kernel-devel for $k."
+grep -Fxq "#define UTS_RELEASE \"$k\"" "$headers/include/generated/utsrelease.h" || fail 'Header release mismatch.'
+mod=snd-hda-scodec-cs35l41.ko
+stock=/usr/lib/modules/$k/kernel/sound/hda/codecs/side-codecs/$mod.xz
+[[ -f $stock ]] || fail 'Missing stock Fedora module.'
+xz -dc "$stock" >"$work/fedora.ko"
+section() { objcopy -O binary -j "$2" "$1" /dev/stdout | sha256sum | cut -d' ' -f1; }
+# Reject a changed hardware table/driver constant set even if the C still compiles.
+[[ $(section "$work/fedora.ko" .rodata) == f9fa69727da2e27795825f540d384a83c5499ef2d64393680ce1957f6f9ae869 ]] || fail 'Stock read-only driver data changed; check for a native fix before rebasing.'
+cp -R "$here/src/sound" "$work/"
+dir=$work/sound/hda/codecs/side-codecs
+compile() { make -s -j2 -C "$headers" M="$dir" modules; }
+compile
+for sec in .text .data; do
+    a=$(section "$work/fedora.ko" "$sec")
+    b=$(section "$dir/$mod" "$sec")
+    [[ $a == "$b" && $a != e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 ]] || fail "Unmodified $sec differs from target module; stopping."
+done
+printf 'Target stock driver passed baseline checks (%s).\n' "$k"
+patch -d "$work" --batch --forward --fuzz=0 -p1 <"$here/ux3405ca.patch"
+compile
+strip --strip-debug -o "$work/$mod" "$dir/$mod"
+for field in name vermagic depends; do
+    [[ $(modinfo -F "$field" "$work/$mod") == "$(modinfo -F "$field" "$work/fedora.ko")" ]] || fail "Unexpected $field."
+done
+grep -aqF 'UX3405CA: experimental right VSPK switch enabled' "$work/$mod" || fail 'Expected marker not found.'
+echo 'Patched driver built. Module identity, dependencies and vermagic match.'

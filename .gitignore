@@ -1,0 +1,37 @@
+# Local build products
+/dist/
+*.ko
+*.ko.*
+*.o
+*.o.*
+*.mod
+*.mod.c
+*.cmd
+*.rej
+*.orig
+Module.symvers
+modules.order
+.tmp_versions/
+*.inactive
+*.pending
+# Never distribute signing material, journals or machine-specific dumps
+*.key
+*.der
+*.pem
+*.crt
+*.cer
+*.priv
+*.p12
+*.pfx
+*.pub
+*.log
+*.dmesg
+*.dump
+.env
+.env.*
+# Local development
+.vscode/
+.idea/
+*~
+.DS_Store
+__pycache__/

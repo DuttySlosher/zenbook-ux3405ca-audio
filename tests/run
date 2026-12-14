@@ -1,0 +1,53 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# No root, real device, signing key or active sound session required.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source lib/eligibility.sh
+n=0
+expect() {
+    local wanted=$1 description=$2 actual=fail
+    shift 2
+    if "$@" >/dev/null 2>&1; then actual=pass; fi
+    ((++n))
+    if [[ $actual != "$wanted" ]]; then
+        echo "not ok $n - $description" >&2
+        exit 1
+    fi
+    echo "ok $n - $description"
+}
+left='cs35l41-hda spi0-CSC3551:00-cs35l41-hda.0:'
+right='cs35l41-hda spi0-CSC3551:00-cs35l41-hda.1:'
+stock="$left Calibration applied: R0=10000
+$right Calibration applied: R0=10100
+$left CS35L41 Bound - SSID: 10431A63, BST: 1, VSPK: 1, CH: L, FW EN: 1, SPKID: 1
+$right CS35L41 Bound - SSID: 10431A63, BST: 1, VSPK: 0, CH: R, FW EN: 1, SPKID: 1"
+both=${stock/VSPK: 0/VSPK: 1}
+marker="$right UX3405CA: experimental right VSPK switch enabled"
+expect pass 'stock case' check_amp_log "$stock"
+expect pass 'recognized patch' check_amp_log "$marker
+$both"
+expect fail 'possible native fix' check_amp_log "$both"
+expect fail 'missing calibration' check_amp_log "${stock/Calibration applied/Calibration unavailable}"
+expect fail 'wrong subsystem' check_amp_log "${stock//10431A63/10430000}"
+expect fail 'wrong speaker ID' check_amp_log "${stock//SPKID: 1/SPKID: 0}"
+expect fail 'speaker ID prefix is not an exact match' check_amp_log "${stock//SPKID: 1/SPKID: 10}"
+expect fail 'firmware disabled' check_amp_log "${stock//FW EN: 1/FW EN: 0}"
+expect fail 'unexpected boost mode' check_amp_log "${stock//BST: 1/BST: 2}"
+expect fail 'missing logs' check_amp_log ''
+expect pass 'release format' supported_release '7.3.8-300.fc45.x86_64'
+expect fail 'other architecture' supported_release '7.3.8-300.fc45.aarch64'
+expect fail 'different Fedora version' supported_release '7.3.8-300.fc46.x86_64'
+expect fail 'invalid release prefix' supported_release 'bad/7.3.8-300.fc45.x86_64'
+expect fail 'invalid subcommand' ./zenbook unknown
+expect pass 'help without hardware' ./zenbook --help
+w=$(mktemp -d)
+trap 'rm -rf -- "$w"' EXIT
+mkdir "$w/empty"
+expect fail 'missing headers' ./build '7.3.8-300.fc45.x86_64' "$w/empty" "$w/missing"
+expect fail 'nonempty build directory' ./build '7.3.8-300.fc45.x86_64' "$w" "$w/missing"
+cp -R src/sound "$w/"
+expect pass 'patch applies without fuzz' patch --directory="$w" --batch --fuzz=0 -p1 -i "$PWD/ux3405ca.patch"
+expect pass 'patch reverses cleanly' patch --directory="$w" --batch --fuzz=0 -R -p1 -i "$PWD/ux3405ca.patch"
+expect pass 'reversal restores every file' diff -r src/sound "$w/sound"
+echo "1..$n"

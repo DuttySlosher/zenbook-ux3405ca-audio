@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Run before 50-depmod and 50-dracut. Do not block Fedora kernel installation.
+case ${1:-} in
+  add|remove) ;;
+  *) exit 0;;
+esac
+if ! /usr/local/lib/zenbook-ux3405ca/zenbook "hook-$1" "${2:-}"; then
+    echo "UX3405CA audio: hook skipped or failed for ${2:-unknown}. Check driver selection after reboot." >&2
+    logger -t zenbook-ux3405ca "Hook $1 skipped or failed for ${2:-unknown}. Check zenbook status." || :
+fi
+exit 0

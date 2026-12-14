@@ -1,0 +1,20 @@
+name: Build or installation issue
+description: Report a failed check, skipped build or rollback problem.
+title: "[Tooling] "
+body:
+  - type: markdown
+    attributes:
+      value: For security concerns use SECURITY.md. Redact names, keys, machine identifiers and calibration data.
+  - type: input
+    id: version
+    attributes:
+      label: Fedora, kernel and project version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command, expected result and actual result
+      description: Paste only the relevant error lines. Did a kernel update precede the problem?
+    validations:
+      required: true

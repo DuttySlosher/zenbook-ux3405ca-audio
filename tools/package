@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Package only the checked, committed tree. Never include untracked files.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+git rev-parse --verify HEAD >/dev/null
+[[ -z $(git status --porcelain --untracked-files=normal) ]] || {
+    echo 'Commit or set aside local changes first.' >&2; exit 1
+}
+tools/check
+ver=$(cat VERSION)
+[[ $ver =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+base=zenbook-ux3405ca-audio-$ver
+mkdir -p dist
+git archive --format=tar --prefix="$base/" HEAD | gzip -n -9 >"dist/$base.tar.gz"
+(cd dist && sha256sum "$base.tar.gz" >"$base.tar.gz.sha256" && sha256sum --check "$base.tar.gz.sha256")

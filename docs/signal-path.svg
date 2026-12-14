@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="218" viewBox="0 0 1056 218" role="img" aria-labelledby="title desc">
+  <title id="title">UX3405CA speaker configuration</title>
+  <desc id="desc">Realtek ALC294 feeds two Cirrus Logic CS35L41 amplifiers. Left VSPK remains one. Right VSPK changes from zero to one on the tested unit.</desc>
+  <rect width="1056" height="218" rx="18" fill="#101c2d"/>
+  <g stroke="#4c6780" stroke-width="2.5" fill="none"><path d="M274 109h42q14 0 14-14V72q0-14 14-14h42M330 96v50q0 14 14 14h42"/><path d="M650 58h64M650 160h64"/></g>
+  <rect x="32" y="58" width="242" height="102" rx="12" fill="#1c3048"/>
+  <g fill="#14263a" stroke="#334d68"><rect x="383" y="22" width="268" height="72" rx="11"/><rect x="383" y="124" width="268" height="72" rx="11"/></g>
+  <rect x="714" y="22" width="310" height="72" rx="11" fill="#1c3048"/>
+  <rect x="714" y="124" width="310" height="72" rx="11" fill="#103b3b" stroke="#318c7a"/>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="bold" fill="#f0f5fa" font-size="22">
+    <text x="55" y="97" font-size="14" letter-spacing="2" fill="#a1b9d6">HDA CODEC</text>
+    <text x="55" y="132">Realtek ALC294</text>
+    <g fill="#9dbde4"><circle cx="421" cy="58" r="19" fill="#263d59"/><circle cx="421" cy="160" r="19" fill="#263d59"/><text x="421" y="65" text-anchor="middle" font-size="19">L</text><text x="421" y="167" text-anchor="middle" font-size="19">R</text></g>
+    <text x="459" y="66">CS35L41</text><text x="459" y="168">CS35L41</text>
+    <g font-size="19"><text x="738" y="65">VSPK</text><text x="738" y="167" fill="#9cf3d4">VSPK</text></g>
+    <g font-family="DejaVu Sans Mono, monospace"><text x="836" y="66">1 → 1</text><text x="836" y="168" fill="#9cf3d4">0 → 1</text></g>
+  </g>
+  <g transform="translate(945,58)" stroke="#a0b9d6" stroke-width="4" stroke-linecap="round"><path d="M0 -4V4M9 -11V11M18 -17V17M27 -8V8M36 -12V12M45 -4V4"/></g>
+  <g transform="translate(945,160)" stroke="#7be9cf" stroke-width="4" stroke-linecap="round"><path d="M0 -4V4M9 -11V11M18 -17V17M27 -8V8M36 -12V12M45 -4V4"/></g>
+</svg>

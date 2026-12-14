@@ -1,0 +1,25 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scripts=(build setup zenbook 46-zenbook-audio.install lib/eligibility.sh tests/run tools/manifest tools/check tools/package)
+for file in "${scripts[@]}"; do bash -n "$file"; done
+shellcheck -x "${scripts[@]}"
+tools/manifest | diff -u SHA256SUMS -
+sha256sum --quiet -c SHA256SUMS
+tests/run
+python3 - <<'PY'
+import pathlib, re, subprocess
+files=subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+for name in files:
+    p=pathlib.Path(name)
+    if p.is_symlink() or p.suffix.lower() in ('.ko','.o','.key','.der','.crt','.pem','.pfx','.pub','.log','.dump') or '.ko.' in name:
+        raise SystemExit('Unexpected release content: '+name)
+    if re.search(rb'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----',p.read_bytes()):
+        raise SystemExit('Signing material in '+name)
+    if p.suffix=='.md':
+        for dest in re.findall(r'\]\(([^) ]+)\)',p.read_text()):
+            if not dest.startswith(('https://','#')) and not (p.parent/dest.split('#')[0]).is_file():
+                raise SystemExit(f'{p}: invalid link {dest}')
+print('Tracked file and documentation checks passed.')
+PY

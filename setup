@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+cd -- "$(dirname -- "$0")"
+[[ $EUID != 0 ]] || {
+    echo 'Run ./setup as your normal user, not with sudo.'; exit 1
+}
+sha256sum -c --quiet SHA256SUMS
+./zenbook check
+printf '\nExperimental Fedora 45 amplifier workaround. Read README.md first.\n'
+printf 'This installs build tools, stages source, generates a persistent root-only signing key and requests MOK enrollment. It does NOT enable the hook yet.\n'
+read -rp 'Continue? [y/N] ' ok
+[[ $ok == y || $ok == Y ]] || exit 0
+sudo dnf install gcc make binutils patch xz kmod mokutil openssl dracut policycoreutils elfutils-libelf-devel openssl-devel dwarves "kernel-devel-matched-$(uname -r)"
+./zenbook test-build
+sudo ./zenbook prepare
